@@ -43,6 +43,37 @@
 <script setup>
 // import { RotateCcw, Mail, ShieldCheck } from "lucide-vue-next";
 
+import { ref } from 'vue';
+import { RotateCcw, Mail, ShieldCheck } from "lucide-vue-next";
+
+const email = ref('');
+const loading = ref(false);
+const message = ref('');
+
+const handleReset = async () => {
+  if (!email.value) return alert('Please enter your email');
+  
+  loading.value = true;
+  try {
+    const response = await fetch('https://g2-2-sat-pos-back.onrender.com/api/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value }),
+    });
+    
+    const data = await response.json();
+    
+    if (response.ok) {
+      alert('Reset link sent to your email!');
+    } else {
+      alert(data.message || 'Error sending link');
+    }
+  } catch (error) {
+    alert('Server connection error');
+  } finally {
+    loading.value = false;
+  }
+};
 
 </script>
 <style scoped>

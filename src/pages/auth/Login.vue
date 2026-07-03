@@ -142,11 +142,36 @@ function validate() {
 }
 
 async function handleSubmit() {
-  if (!validate()) return
-  loading.value = true
-  await new Promise(r => setTimeout(r, 1500))
-  loading.value = false
-  alert(`Signed in as ${form.email}`)
+  if (!validate()) return;
+  loading.value = true;
+  try {
+    const response = await fetch('https://g2-2-sat-pos-back.onrender.com/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        email: form.email, 
+        password: form.password,
+        remember: form.remember
+      }),
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Login failed');
+    
+      localStorage.setItem('token', data.token);
+
+      alert('Login Successful');
+      window.location.href = '/dashboard';
+    } else {
+      alert(data.message || 'Login failed');
+    }
+  } 
+  catch (error) {
+    alert(error.message);
+  } finally {
+    loading.value = false;
+  }
 }
 
 function handleGoogle() {

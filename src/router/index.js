@@ -82,6 +82,7 @@ const routes = [
   { path: '/user_list', component: UserList },
 
   // Dashboard
+  { path: '/dashboard', component: Dashboard},
   { path: '/dashboard', component: New_Dashboard },
   { path: '/listlogo', component: Listlogo },
   { path: '/configuration', component: Configuration },
