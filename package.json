@@ -11,6 +11,7 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.2.0",
     "@lucide/vue": "^1.17.0",
+    "axios": "^1.18.1",
     "chart.js": "^4.5.1",
     "lucide-react": "^1.21.0",
     "lucide-vue-next": "^1.0.0",

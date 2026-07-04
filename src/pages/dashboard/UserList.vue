@@ -47,9 +47,6 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-slate-100 text-xs font-semibold text-slate-400 tracking-wider uppercase bg-slate-50/50">
-              <th class="p-4 w-12">
-                <input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4" />
-              </th>
               <th class="p-4">User</th>
               <th class="p-4">Email</th>
               <th class="p-4">Role</th>
@@ -59,13 +56,9 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 text-sm">
-            <tr v-for="user in filteredUsers" :key="user.email" class="hover:bg-slate-50/50 transition-colors">
-              <td class="p-4">
-                <input type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4" />
-              </td>
+            <tr v-for="user in users" :key="user.email" class="hover:bg-slate-50/50 transition-colors">
               <td class="p-4">
                 <div class="flex items-center gap-3">
-                  <img :src="user.avatar" :alt="user.name" class="w-10 h-10 rounded-full object-cover border border-slate-100" />
                   <div>
                     <div class="font-semibold text-slate-800">{{ user.name }}</div>
                     <div class="text-xs text-slate-500">{{ user.title }}</div>
@@ -76,17 +69,17 @@
                 {{ user.email }}
               </td>
               <td class="p-4 text-slate-700 font-semibold">
-                {{ user.role }}
+                {{ user.role.name }}
               </td>
               <td class="p-4 text-slate-500">
-                {{ user.dateJoined }}
+                {{ user.created_at }}
               </td>
               <td class="p-4">
                 <span :class="[
                   'px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide inline-block',
                   statusStyles[user.status]
                 ]">
-                  {{ user.status }}
+                  {{ user.is_active ? 'Active' : 'Inactive' }}
                 </span>
               </td>
               <td class="p-4 text-right">
@@ -129,17 +122,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed ,onMounted} from 'vue'
 import New_Dashboard from './New_Dashboard.vue'
-// import { 
-//   Download as DownloadIcon, 
-//   UserPlus as UserPlusIcon, 
-//   SlidersHorizontal as SlidersHorizontalIcon, 
-//   MoreVertical as MoreVerticalIcon,
-//   ChevronLeft as ChevronLeftIcon,
-//   ChevronRight as ChevronRightIcon 
-// } from 'lucide-vue-next'
-
+import api from '@/services/api.js'
+import { Users } from 'lucide-vue-next'
 const currentTab = ref('All Users')
 
 // Mapping state colors exactly to your mockup design
@@ -150,50 +136,18 @@ const statusStyles = {
 }
 
 // Fixed UI Typographic glitches from mockup image (e.g. "oan 05, 2024" -> "Jan 05, 2024")
-const users = ref([
-  {
-    name: 'Sarah Jenkins',
-    title: 'Creative Director',
-    email: 'sarah.j@company.com',
-    role: 'Admin',
-    dateJoined: 'Oct 24, 2023',
-    status: 'Active',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=120'
-  },
-  {
-    name: 'Marcus Thorne',
-    title: 'Lead Developer',
-    email: 'm.thorne@company.com',
-    role: 'Editor',
-    dateJoined: 'Dec 12, 2023',
-    status: 'Active',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=120'
-  },
-  {
-    name: 'David Cho',
-    title: 'Product Manager',
-    email: 'd.cho@company.com',
-    role: 'Editor',
-    dateJoined: 'Jan 05, 2024',
-    status: 'Away',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=120'
-  },
-  {
-    name: 'Elena Rodriguez',
-    title: 'Security Ops',
-    email: 'elena.rod@company.com',
-    role: 'Admin',
-    dateJoined: 'Feb 14, 2024',
-    status: 'Suspended',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120'
+let users = ref([]);
+const fetchUsers=async()=>{
+  try{
+    const res= await api.get('/user');
+    users.value=res.data.users;
+  }catch(error){
+    console.error('Error fetching users:', error);
   }
-])
+}
 
-// Filtering logic hooked into the tab bar toggles
-const filteredUsers = computed(() => {
-  if (currentTab.value === 'All Users') return users.value
-  if (currentTab.value === 'Admins') return users.value.filter(u => u.role === 'Admin')
-  if (currentTab.value === 'Editors') return users.value.filter(u => u.role === 'Editor')
-  return users.value
+onMounted(()=>{
+  fetchUsers();
 })
+
 </script>
