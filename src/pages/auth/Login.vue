@@ -152,6 +152,7 @@ async function handleSubmit() {
 function handleGoogle() {
   alert('Redirecting to Google Workspace SSO…')
 }
+
 </script>
 
 <style scoped>

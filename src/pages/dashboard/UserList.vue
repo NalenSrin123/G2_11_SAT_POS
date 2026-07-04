@@ -196,4 +196,22 @@ const filteredUsers = computed(() => {
   if (currentTab.value === 'Editors') return users.value.filter(u => u.role === 'Editor')
   return users.value
 })
+
+async function DeleteUser(id) {
+    try {
+        const response = await fetch(`https://g2-2-sat-pos-back.onrender.com/api/user/${id}`, {
+            method: 'DELETE'
+        });
+
+        if (!response.ok) {
+            throw new Error(`Failed to delete user: ${response.status}`);
+        }
+
+        const data = await response.json();
+        // console.log(data);
+        return data;
+    } catch (error) {
+        console.error(error);
+    }
+}
 </script>
