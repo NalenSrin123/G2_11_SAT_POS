@@ -55,6 +55,7 @@
               <th class="p-4">Role</th>
               <th class="p-4">Date Joined</th>
               <th class="p-4">Status</th>
+              <th class="p-4">Action</th>
               <th class="p-4 w-12"></th>
             </tr>
           </thead>
@@ -88,6 +89,22 @@
                 ]">
                   {{ user.status }}
                 </span>
+              </td>
+              <td class="p-4">
+                <div class="flex items-center gap-2">
+                  <button
+                    @click="DeleteUser(user.id)"
+                    class="p-2 text-red-600 rounded-md hover:bg-red-100 transition"
+                  >
+                    <Trash2 class="w-4 h-4" />
+                  </button>
+
+                  <button
+                    class="p-2 text-blue-600 rounded-md hover:bg-blue-100 transition"
+                  >
+                    <Pencil class="w-4 h-4" />
+                  </button>
+                </div>
               </td>
               <td class="p-4 text-right">
                 <button class="text-slate-400 hover:text-slate-600 p-1 rounded-md transition-colors">
@@ -131,6 +148,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import New_Dashboard from './New_Dashboard.vue'
+import { Trash2,Pencil } from "lucide-vue-next";
 // import { 
 //   Download as DownloadIcon, 
 //   UserPlus as UserPlusIcon, 
@@ -199,7 +217,7 @@ const filteredUsers = computed(() => {
 
 async function DeleteUser(id) {
     try {
-        const response = await fetch(`https://g2-2-sat-pos-back.onrender.com/api/user/${id}`, {
+        const response = await fetch(`https://g2-sat-11-pos.onrender.com/api/user/${id}`, {
             method: 'DELETE'
         });
 
@@ -214,4 +232,6 @@ async function DeleteUser(id) {
         console.error(error);
     }
 }
+
+
 </script>
