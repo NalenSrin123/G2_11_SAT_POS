@@ -244,7 +244,7 @@ const fetchCustomers = async () => {
     error.value = null;
 
     try {
-        const response = await api.get('/v1/customers');
+        const response = await api.get('/customers');
 
         console.log(response.data);
 
@@ -281,6 +281,10 @@ const searchCustomers = async () => {
                 search: searchQuery.value.trim()
             }
         });
+
+
+
+
 
         if (response.data.success) {
             customers.value = response.data.data || [];
