@@ -1,6 +1,6 @@
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { 
   Trash2, 
   Pen, 
@@ -14,47 +14,25 @@ import {
   CheckCircle2
 } from 'lucide-vue-next'
 import New_Dashboard from './New_Dashboard.vue'
-
+import api from '@/services/api'
+const menuItems = ref([]);
 // Mock Data matching your interface metrics and table rows
 const totalItems = ref(124)
 const activeMenus = ref(86)
 const avgPrice = ref(24.50)
 const soldToday = ref(432)
 
-const menuItems = ref([
-  {
-    id: '#MNI-9021',
-    name: 'Artisan Wagyu Burger',
-    category: 'Main Course',
-    price: 22.0,
-    status: 'Active',
-    date: 'Oct 24, 2023'
-  },
-  {
-    id: '#MNI-4432',
-    name: 'Signature Old Fashioned',
-    category: 'Beverages',
-    price: 14.5,
-    status: 'Active',
-    date: 'Oct 22, 2023'
-  },
-  {
-    id: '#MNI-1120',
-    name: 'Truffle Chocolate Soufflé',
-    category: 'Desserts',
-    price: 12.0,
-    status: 'Inactive',
-    date: 'Oct 20, 2023'
-  },
-  {
-    id: '#MNI-8871',
-    name: 'Seared Sea Scallops',
-    category: 'Appetizers',
-    price: 18.0,
-    status: 'Active',
-    date: 'Oct 19, 2023'
+
+const fetchMenuItem=async()=>{
+  try{
+    const res= await api.get('/products');
+    console.log(res.data);
+    menuItems.value = res.products;
+  }catch(error){
+    console.error('Error fetching users:', error);
   }
-])
+}
+
 
 // Map categories to Lucide Component References dynamically
 const getCategoryIcon = (category) => {
@@ -66,6 +44,9 @@ const getCategoryIcon = (category) => {
     default: return CookingPot
   }
 }
+onMounted(()=>{
+  fetchMenuItem();
+})
 </script>
 
 <template>
@@ -175,21 +156,21 @@ const getCategoryIcon = (category) => {
               </td>
 
               <td class="p-4 font-semibold text-slate-900 whitespace-nowrap">
-                ${{ item.price.toFixed(2) }}
+                ${{ Number(item.price).toFixed(2) }}
               </td>
 
               <td class="p-4 whitespace-nowrap">
                 <span 
                   class="inline-flex items-center gap-1.5 text-sm font-medium"
-                  :class="item.status === 'Active' ? 'text-emerald-600' : 'text-slate-400'"
+                  :class="item.is_active === 'Active' ? 'text-emerald-600' : 'text-slate-400'"
                 >
-                  <span class="w-1.5 h-1.5 rounded-full fill-current" :class="item.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-300'"></span>
-                  {{ item.status }}
+                  <span class="w-1.5 h-1.5 rounded-full fill-current" :class="item.is_active === 'Active' ? 'bg-emerald-500' : 'bg-slate-300'"></span>
+                  {{ item.is_active ? 'Active' : 'Inactive' }}
                 </span>
               </td>
 
               <td class="p-4 text-sm text-slate-500 whitespace-nowrap">
-                {{ item.date }}
+                {{ item.created_at }}
               </td>
 
               <td class="p-4 pr-6 whitespace-nowrap">
