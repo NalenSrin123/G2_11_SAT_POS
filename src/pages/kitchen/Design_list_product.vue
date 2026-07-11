@@ -96,51 +96,55 @@
     </div>
   </div>
 </template>
-
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 
 // UI Toggles & Inputs
 const isInstructionsOpen = ref(false)
 const specialInstructions = ref('')
 
-// Reactive Dataset representing image mock states
-const basketItems = ref([
-  {
-    id: 1,
-    name: 'Classic Wagyu Burger',
-    description: 'Hand-selected wagyu, truffle aioli, aged cheddar.',
-    price: 24.00,
-    quantity: 1,
-    tags: ['Premium Beef', "Chef's Choice"],
-    image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&auto=format&fit=crop&q=80'
-  },
-  {
-    id: 2,
-    name: 'Truffle Fries',
-    description: 'Double-fried russet potatoes, white truffle oil, parmigiano reggiano.',
-    price: 12.00,
-    quantity: 1,
-    tags: ['Vegetarian'],
-    image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=300&auto=format&fit=crop&q=80'
-  },
-  {
-    id: 3,
-    name: 'Local Craft Amber Ale',
-    description: 'Locally brewed with roasted malts and floral hops.',
-    price: 8.50,
-    quantity: 2,
-    tags: ['Artisanal Brew'],
-    image: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?w=300&auto=format&fit=crop&q=80'
+// 1. Initialize an empty array. This will strictly hold ONLY database items.
+const basketItems = ref([])
+
+// 2. Fetch function that cleanly maps active database elements directly to the UI state
+const fetchBasketItems = async () => {
+  try {
+    const response = await fetch('https://g2-sat-11-pos.onrender.com/api/products', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (!response.ok) throw new Error(`HTTP Error Status: ${response.status}`);
+    
+    const result = await response.json();
+    
+    // Check if the server responds with status true and has a data array
+    if (result.status && result.data) {
+      // If database is empty ([]), basketItems becomes empty too. No frontend mockups used!
+      basketItems.value = result.data; 
+    }
+  } catch (error) {
+    console.error("Critical error fetching remote database logs:", error);
+    // On network failure or crash, keep it empty to reflect actual database detachment
+    basketItems.value = [];
   }
-])
+}
+
+// 3. Trigger network dispatch immediately upon DOM lifecycle compilation
+onMounted(() => {
+  fetchBasketItems();
+})
 
 // Computed dynamic calculations
 const subtotal = computed(() => {
   return basketItems.value.reduce((acc, item) => acc + (item.price * item.quantity), 0)
 })
 
+// ==========================================
 // Business Logic Functions
+// ==========================================
 const increaseQty = (id) => {
   const item = basketItems.value.find(i => i.id === id)
   if (item) item.quantity++
@@ -151,12 +155,34 @@ const decreaseQty = (id) => {
   if (item && item.quantity > 1) {
     item.quantity--
   } else if (item && item.quantity === 1) {
-    removeItem(id)
+    removeItem(id) 
   }
 }
 
-const removeItem = (id) => {
-  basketItems.value = basketItems.value.filter(item => item.id !== id)
+// 4. Remote programmatic deletion method targeting live database records
+const removeItem = async (id) => {
+  try {
+    const response = await fetch(`https://g2-sat-11-pos.onrender.com/api/products/${id}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    // Remove item directly from screen array state once the request fires
+    basketItems.value = basketItems.value.filter(item => item.id !== id);
+
+    if (response.ok) {
+      const result = await response.json();
+      if (result.status) {
+        console.log("Successfully synchronized structural removal on live DB:", result.message);
+      }
+    }
+  } catch (error) {
+    // Gracefully update state view even if connection resets mid-flight
+    basketItems.value = basketItems.value.filter(item => item.id !== id);
+    console.error("Exception handled during operational target API deletion:", error);
+  }
 }
 </script>
 
