@@ -537,6 +537,8 @@
   </New_Dashboard>  
 </template>
 <script>
+import { getCategories, deleteCategory as deleteCategoryApi } from '@/services/category'
+
 import {
   UtensilsCrossed,
   Coffee,
@@ -596,134 +598,7 @@ export default {
         items: 0,
         status: "Active",
       },
-      categories: [
-        {
-          id: 1,
-          name: "Appetizers",
-          icon: "UtensilsCrossed",
-          items: 12,
-          status: "Active",
-        },
-        {
-          id: 2,
-          name: "Beverages",
-          icon: "Coffee",
-          items: 45,
-          status: "Active",
-        },
-        {
-          id: 3,
-          name: "Desserts",
-          icon: "Cake",
-          items: 18,
-          status: "Inactive",
-        },
-        {
-          id: 4,
-          name: "Main Courses",
-          icon: "Soup",
-          items: 32,
-          status: "Active",
-        },
-        { id: 5, name: "Salads", icon: "Salad", items: 10, status: "Active" },
-        { id: 6, name: "Soups", icon: "Soup", items: 8, status: "Active" },
-        {
-          id: 7,
-          name: "Sides",
-          icon: "Sandwich",
-          items: 14,
-          status: "Inactive",
-        },
-        {
-          id: 8,
-          name: "Specials",
-          icon: "Sparkles",
-          items: 5,
-          status: "Active",
-        },
-        { id: 9, name: "Grills", icon: "Flame", items: 22, status: "Active" },
-        {
-          id: 10,
-          name: "Breakfast",
-          icon: "Croissant",
-          items: 17,
-          status: "Active",
-        },
-        {
-          id: 11,
-          name: "Snacks",
-          icon: "Cookie",
-          items: 9,
-          status: "Inactive",
-        },
-        { id: 12, name: "Seafood", icon: "Fish", items: 13, status: "Active" },
-        {
-          id: 13,
-          name: "Pasta",
-          icon: "UtensilsCrossed",
-          items: 11,
-          status: "Active",
-        },
-        { id: 14, name: "Vegan", icon: "Leaf", items: 20, status: "Active" },
-        {
-          id: 15,
-          name: "Kids Menu",
-          icon: "Baby",
-          items: 7,
-          status: "Inactive",
-        },
-        {
-          id: 16,
-          name: "Bakery",
-          icon: "Croissant",
-          items: 15,
-          status: "Active",
-        },
-        { id: 17, name: "Sushi", icon: "Fish", items: 24, status: "Active" },
-        { id: 18, name: "Pizza", icon: "Pizza", items: 16, status: "Active" },
-        {
-          id: 19,
-          name: "Cocktails",
-          icon: "Coffee",
-          items: 30,
-          status: "Inactive",
-        },
-        {
-          id: 20,
-          name: "Cheese Board",
-          icon: "Beef",
-          items: 6,
-          status: "Active",
-        },
-        {
-          id: 21,
-          name: "Burgers",
-          icon: "Sandwich",
-          items: 12,
-          status: "Active",
-        },
-        {
-          id: 22,
-          name: "Dim Sum",
-          icon: "UtensilsCrossed",
-          items: 19,
-          status: "Active",
-        },
-        {
-          id: 23,
-          name: "Ice Cream",
-          icon: "IceCreamCone",
-          items: 8,
-          status: "Active",
-        },
-        {
-          id: 24,
-          name: "Wraps",
-          icon: "Sandwich",
-          items: 10,
-          status: "Inactive",
-        },
-      ],
+      categories: [],
     };
   },
   computed: {
@@ -784,6 +659,23 @@ export default {
       this.currentPage = 1;
     },
   },
+  async mounted() {
+    try {
+      const res = await getCategories();
+      const list = res.data || res;
+
+      this.categories = list.map((c) => ({
+        id: c.id,
+        name: c.name,
+        description: c.description || "",
+        icon: c.icon || "UtensilsCrossed",
+        items: c.items || 0,
+        status: c.is_active ? "Active" : "Inactive",
+      }));
+    } catch (err) {
+      console.error("Failed to load categories:", err);
+    }
+  },
   methods: {
     prevPage() {
       if (this.currentPage > 1) this.currentPage--;
@@ -831,10 +723,16 @@ export default {
       }
       this.showModal = false;
     },
-    deleteCategory(id) {
-      this.categories = this.categories.filter((c) => c.id !== id);
-      if (this.currentPage > this.totalPages)
-        this.currentPage = this.totalPages;
+    async deleteCategory(id) {
+      try {
+        await deleteCategoryApi(id)
+        this.categories = this.categories.filter((c) => c.id !== id)
+        if (this.currentPage > this.totalPages)
+          this.currentPage = this.totalPages
+      } catch (err) {
+        console.error('Failed to delete category:', err)
+        alert('Failed to delete category. Please try again.')
+      }
     },
   },
 };
