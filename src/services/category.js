@@ -1,32 +1,31 @@
-import useFetch from '@/composables/useFetch'
-import useAuthStore from '@/stores/auth.store'
+import api from '@/services/api'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
-const CATEGORY_API_URL = `${BASE_URL}/categories`
+/**
+ * Category API service
+ * Handles all category-related API calls
+ */
 
-export function useCreateCategory() {
-  const { data, loading, error, run } = useFetch(CATEGORY_API_URL)
-  const { state } = useAuthStore()
+export async function createCategory(payload) {
+  const response = await api.post('/categories', payload)
+  return response.data
+}
 
-  const createCategory = async (payload) => {
-    if (!payload?.name) {
-      error.value = new Error('Category name is required')
-      return
-    }
+export async function getCategories() {
+  const response = await api.get('/categories')
+  return response.data
+}
 
-    const headers = { 'Content-Type': 'application/json' }
-    const token = state.user?.token // adjust key name once you confirm what login() actually stores
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`
-    }
+export async function getCategoryById(id) {
+  const response = await api.get(`/categories/${id}`)
+  return response.data
+}
 
-    await run({
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-    })
-    return data.value
-  }
+export async function updateCategory(id, payload) {
+  const response = await api.put(`/categories/${id}`, payload)
+  return response.data
+}
 
-  return { data, loading, error, createCategory }
+export async function deleteCategory(id) {
+  const response = await api.delete(`/categories/${id}`)
+  return response.data
 }
