@@ -20,6 +20,7 @@ import UserList from '@/pages/dashboard/UserList.vue'
 import CreateUnit from '@/pages/dashboard/CreateUnit.vue'
 import CreateMenu from '@/pages/dashboard/CreateMenu.vue'
 import CreateCategory from '@/pages/dashboard/CreateCategory.vue'
+import Showcustomer from '../pages/dashboard/Showcustomer.vue'
 
 // Home Pages
 import Home from '@/pages/home/Home.vue'
@@ -101,6 +102,7 @@ const routes = [
   { path: '/register', component: Register },
   { path: '/resetpassword', component: ResetPassword },
   { path: '/combines', component: Combines },
+  { path: '/showcustomer', component: Showcustomer },
 
   // Home & Order
   { path: '/home', component: Home },
